@@ -1,0 +1,77 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Edit Vehicle{% endblock %}
+{% block sidebar_links %}{% include "customer/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="mb-3">
+            <a href="{{ url_for('customer.vehicles') }}" class="btn btn-dark-subtle btn-sm">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to My Vehicles
+            </a>
+        </div>
+
+        <div class="apex-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <span class="text-orange small fw-semibold text-uppercase">Update Garage Record</span>
+                    <h4 class="text-white mb-0">{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</h4>
+                </div>
+                <span class="badge-status badge-orange-soft">{{ vehicle.license_plate }}</span>
+            </div>
+
+            {% if vehicle.image_path %}
+            <img src="{{ url_for('main.uploaded_file', filename=vehicle.image_path) }}" class="w-100 rounded-3 mb-4" style="max-height: 220px; object-fit: cover;" alt="{{ vehicle.make }} {{ vehicle.model }}">
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('customer.edit_vehicle', vehicle_id=vehicle.id) }}" enctype="multipart/form-data" data-loading>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Make</label>
+                        {{ form.make(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Model</label>
+                        {{ form.model(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Year</label>
+                        {{ form.year(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">License Plate</label>
+                        {{ form.license_plate(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Fuel Type</label>
+                        {{ form.fuel_type(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Mileage (km)</label>
+                        {{ form.mileage(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Color</label>
+                        {{ form.color(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">VIN (Optional)</label>
+                        {{ form.vin(class="form-control") }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Replace Vehicle Photo (Optional)</label>
+                        <input type="file" name="vehicle_image" class="form-control" accept="image/png,image/jpeg,image/webp">
+                    </div>
+                    <div class="col-12 d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-orange px-4">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Save Vehicle Details
+                        </button>
+                        <a href="{{ url_for('customer.vehicles') }}" class="btn btn-dark-subtle px-4">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

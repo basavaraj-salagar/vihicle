@@ -1,0 +1,99 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Job {{ booking.booking_code }}{% endblock %}
+{% block sidebar_links %}{% include "mechanic/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="apex-card mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <span class="text-orange small fw-semibold">{{ booking.booking_code }}</span>
+                    <h4 class="text-white mb-1">{{ booking.service.name }}</h4>
+                    <div class="small text-secondary-custom">
+                        Vehicle: <strong class="text-white">{{ booking.vehicle.display_name }}</strong> &bull;
+                        Fuel: {{ booking.vehicle.fuel_type }} &bull; Mileage: {{ "{:,}".format(booking.vehicle.mileage or 0) }} km
+                    </div>
+                </div>
+                <span class="badge-status badge-orange-soft">{{ booking.status }}</span>
+            </div>
+            {% if booking.notes %}
+            <div class="p-3 rounded-3 mb-3 small" style="background: rgba(255,255,255,0.03);">
+                <strong class="text-white">Customer Notes:</strong> {{ booking.notes }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('mechanic.update_job_status', booking_id=booking.id) }}" class="row g-3" data-loading>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="col-md-6">
+                    <label class="form-label">Update Repair Stage</label>
+                    <select name="status" class="form-select">
+                        {% for st in allowed_statuses %}
+                        <option value="{{ st }}" {% if st == booking.status %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">Repair / Inspection Notes</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Describe work completed or inspection findings..."></textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-orange">Update Job Status</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Repair Timeline &amp; Notes</h5>
+            <div class="d-grid gap-2">
+                {% for upd in booking.updates %}
+                <div class="p-2 rounded-3 small" style="background: rgba(255,255,255,0.03); border-left: 3px solid #FF6B35;">
+                    <div class="d-flex justify-content-between">
+                        <strong class="text-white">{{ upd.status }}</strong>
+                        <span class="text-secondary-custom">{{ upd.created_at.strftime('%d %b, %H:%M') }}</span>
+                    </div>
+                    <div class="text-secondary-custom">{{ upd.notes }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="apex-card mb-4">
+            <h5 class="text-white mb-3">Record Spare Parts Used</h5>
+            <form method="POST" action="{{ url_for('mechanic.record_part_usage', booking_id=booking.id) }}" class="row g-2" data-loading>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="col-8">
+                    <select name="spare_part_id" class="form-select" required>
+                        {% for p in spare_parts %}
+                        <option value="{{ p.id }}">{{ p.name }} ({{ p.stock_quantity }} in stock - ${{ "%.2f"|format(p.unit_price) }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-4">
+                    <input type="number" name="quantity" class="form-control" value="1" min="1" required>
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-outline-orange w-100">Add Part &amp; Deduct Stock</button>
+                </div>
+            </form>
+
+            <hr class="border-secondary opacity-25 my-3">
+            <h6 class="text-white mb-2">Parts Recorded on Job</h6>
+            {% if booking.part_usages %}
+            <ul class="list-unstyled small d-grid gap-2 mb-0">
+                {% for pu in booking.part_usages %}
+                <li class="d-flex justify-content-between">
+                    <span>{{ pu.quantity }}x {{ pu.spare_part.name }}</span>
+                    <span class="text-orange">${{ "%.2f"|format(pu.subtotal) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-secondary-custom small mb-0">No parts recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

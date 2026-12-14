@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+venv/
+.venv/
+instance/*.db
+instance/*.db-wal
+instance/*.db-shm
+instance/backups/
+uploads/vehicles/*
+uploads/damage/*
+uploads/invoices/*
+!uploads/vehicles/.gitkeep
+!uploads/damage/.gitkeep
+!uploads/invoices/.gitkeep

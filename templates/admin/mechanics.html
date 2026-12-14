@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Manage Mechanics{% endblock %}
+{% block sidebar_links %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Add Mechanic</h5>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-2"><label class="form-label">Full Name</label><input type="text" name="full_name" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Specialization</label><input type="text" name="specialization" class="form-control" value="General Automotive"></div>
+                <div class="mb-2"><label class="form-label">Experience (Years)</label><input type="number" name="experience_years" class="form-control" value="3" min="0"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="mechPassword">Password</label>
+                    <div class="input-group">
+                        <input type="password" id="mechPassword" name="password" class="form-control" required minlength="6" placeholder="Min 6 characters">
+                        <button type="button" class="btn toggle-password" data-target="mechPassword" aria-label="Show password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-orange w-100">Create Mechanic</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Workshop Technicians</h5>
+            <div class="table-responsive">
+                <table class="table table-apex">
+                    <thead><tr><th>Name</th><th>Specialization</th><th>Exp</th><th>Availability</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for m in mechanics %}
+                        <tr>
+                            <td><div class="text-white fw-semibold">{{ m.user.full_name }}</div><div class="small text-secondary-custom">{{ m.user.email }}</div></td>
+                            <td>{{ m.specialization }}</td>
+                            <td>{{ m.experience_years }} yrs</td>
+                            <td><span class="badge-status {{ 'badge-success-soft' if m.is_available else 'badge-warning-soft' }}">{{ 'Available' if m.is_available else 'Busy' }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.toggle_mechanic', profile_id=m.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-orange">Toggle</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

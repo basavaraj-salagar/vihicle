@@ -1,0 +1,71 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Manage Service Categories{% endblock %}
+{% block sidebar_links %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Add Service</h5>
+            <form method="POST" data-loading>
+                {{ form.hidden_tag() }}
+                <div class="mb-2">
+                    <label class="form-label">Service Name</label>
+                    {{ form.name(class="form-control") }}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Category</label>
+                    {{ form.category(class="form-select") }}
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label">Price ($)</label>
+                        {{ form.base_price(class="form-control") }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Duration (mins)</label>
+                        {{ form.estimated_duration_mins(class="form-control") }}
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Description</label>
+                    {{ form.description(class="form-control", rows="2") }}
+                </div>
+                <div class="form-check mb-3">
+                    {{ form.is_active(class="form-check-input") }}
+                    <label class="form-check-label text-secondary-custom">Active in Catalog</label>
+                </div>
+                <button type="submit" class="btn btn-orange w-100">Add Service</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Service Catalog ({{ services|length }})</h5>
+            <div class="table-responsive">
+                <table class="table table-apex">
+                    <thead>
+                        <tr><th>Service</th><th>Category</th><th>Price</th><th>Duration</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in services %}
+                        <tr>
+                            <td class="fw-semibold text-white">{{ s.name }}</td>
+                            <td><span class="badge-status badge-orange-soft">{{ s.category }}</span></td>
+                            <td>${{ "%.2f"|format(s.base_price) }}</td>
+                            <td>{{ s.estimated_duration_mins }}m</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.delete_service', service_id=s.id) }}" onsubmit="return confirm('Delete or deactivate service?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-dark-subtle text-danger"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

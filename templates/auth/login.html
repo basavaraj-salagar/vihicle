@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Sign In — ApexAuto{% endblock %}
+
+{% block body %}
+<section class="auth-split-section py-4 py-lg-5">
+    <div class="container my-auto">
+        <div class="row g-4 align-items-stretch">
+            <!-- Left Automotive Showcase Panel -->
+            <div class="col-lg-7 animate-fade-up">
+                <div class="auth-visual-panel h-100">
+                    <img src="{{ url_for('static', filename='images/hero-car.png') }}" class="auth-bg-img"
+                        alt="ApexAuto Luxury Vehicle Service Bay">
+                    <div class="auth-visual-overlay"></div>
+                    <div class="auth-visual-content">
+                        <span class="hero-eyebrow mb-3">
+                            <i class="fa-solid fa-gauge-high"></i> ApexAuto Service Platform
+                        </span>
+                        <h1 class="display-6 fw-bold text-white mb-2">
+                            Precision Automotive Care. <span class="text-orange">Live Telemetry.</span>
+                        </h1>
+                        <p class="text-secondary-custom mb-4" style="max-width: 520px;">
+                            Sign in to manage your garage, monitor 8-stage repairs in real time, review mechanic
+                            diagnostics, and download itemized PDF invoices.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="auth-feature-pill"><i class="fa-solid fa-route text-orange"></i> 8-Stage Live
+                                Tracking</span>
+                            <span class="auth-feature-pill"><i class="fa-solid fa-wrench text-orange"></i> ASE Master
+                                Mechanics</span>
+                            <span class="auth-feature-pill"><i class="fa-solid fa-file-invoice-dollar text-orange"></i>
+                                Instant PDF Billing</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Glass-Effect Login Card -->
+            <div class="col-lg-5 d-flex align-items-center animate-fade-up">
+                <div class="auth-glass-card p-4 p-md-5 w-100">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="brand-badge"><i class="fa-solid fa-lock"></i></span>
+                        <div>
+                            <h3 class="text-white mb-0">{{ t('login_title') }}</h3>
+                            <p class="text-secondary-custom small mb-0">{{ t('login_subtitle') }}</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.login') }}" data-loading novalidate>
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            <label class="form-label" for="loginEmail">{{ t('email_label') }}</label>
+                            <div class="input-icon-wrap">
+                                <i class="fa-regular fa-envelope input-icon-left"></i>
+                                {{ form.email(id="loginEmail", class="form-control" + (" is-invalid" if
+                                form.email.errors else ""), placeholder="you@example.com", autocomplete="email") }}
+                                {% for err in form.email.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="loginPassword">{{ t('password_label') }}</label>
+                            <div class="input-group input-icon-wrap">
+                                <i class="fa-solid fa-key input-icon-left"></i>
+                                {{ form.password(id="loginPassword", class="form-control" + (" is-invalid" if
+                                form.password.errors else ""), placeholder="Enter your password",
+                                autocomplete="current-password") }}
+                                <button type="button" class="btn toggle-password" data-target="loginPassword"
+                                    aria-label="Show password">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                                {% for err in form.password.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                            <div class="form-check">
+                                {{ form.remember_me(id="rememberMe", class="form-check-input") }}
+                                <label class="form-check-label small text-secondary-custom" for="rememberMe">{{ t('remember_me') }}</label>
+                            </div>
+                            <a href="{{ url_for('auth.forgot_password') }}" class="small text-orange fw-medium">{{ t('forgot_password') }}</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-orange w-100 py-2 mb-3">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i>{{ t('signin_btn') }}
+                        </button>
+                    </form>
+
+                    <hr class="border-secondary opacity-25 my-3">
+                    <p class="text-center text-secondary-custom small mb-0">
+                        {{ t('no_account') }}
+                        <a href="{{ url_for('auth.register') }}" class="fw-semibold text-orange ms-1">{{ t('create_account_link') }}</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

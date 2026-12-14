@@ -1,0 +1,204 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Admin Analytics &amp; Control{% endblock %}
+{% block sidebar_links %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<!-- Admin Command Banner -->
+<div class="dashboard-hero mb-4 animate-fade-up">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-lg-7">
+            <span class="hero-eyebrow mb-2"><i class="fa-solid fa-shield-halved"></i> Workshop Command Center</span>
+            <h3 class="text-white mb-1">Welcome back, {{ current_user.full_name }}</h3>
+            <p class="text-secondary-custom small mb-0">
+                Real-time revenue metrics, fleet volume, mechanic dispatch, service categories, and customer operations.
+            </p>
+        </div>
+        <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+            <a href="{{ url_for('admin.services') }}" class="btn btn-dark-subtle btn-sm px-3">
+                <i class="fa-solid fa-list-check me-1 text-orange"></i> Services
+            </a>
+            <a href="{{ url_for('admin.customers') }}" class="btn btn-dark-subtle btn-sm px-3">
+                <i class="fa-solid fa-users me-1 text-orange"></i> Customers
+            </a>
+            <a href="{{ url_for('admin.bookings') }}" class="btn btn-orange btn-sm px-3">
+                <i class="fa-solid fa-calendar-check me-1"></i> Dispatch Bookings
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 6 KPI Stat Cards -->
+<div class="row g-3 mb-4 animate-fade-up">
+    <div class="col-sm-6 col-xl-4 col-xxl-2">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Total Revenue</span>
+                <span class="stat-icon"><i class="fa-solid fa-dollar-sign"></i></span>
+            </div>
+            <div class="fs-4 fw-bold text-white">${{ "{:,.2f}".format(total_revenue) }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4 col-xxl-2">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Total Customers</span>
+                <span class="stat-icon"><i class="fa-solid fa-users"></i></span>
+            </div>
+            <div class="fs-3 fw-bold text-white">{{ total_customers }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4 col-xxl-2">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Total Vehicles</span>
+                <span class="stat-icon"><i class="fa-solid fa-car"></i></span>
+            </div>
+            <div class="fs-3 fw-bold text-white">{{ total_vehicles }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4 col-xxl-2">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Total Mechanics</span>
+                <span class="stat-icon"><i class="fa-solid fa-user-gear"></i></span>
+            </div>
+            <div class="fs-3 fw-bold text-white">{{ total_mechanics }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4 col-xxl-2">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Total Bookings</span>
+                <span class="stat-icon"><i class="fa-solid fa-calendar-days"></i></span>
+            </div>
+            <div class="fs-3 fw-bold text-white">{{ total_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4 col-xxl-2">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Completed / Pending</span>
+                <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <div class="fs-4 fw-bold"><span class="text-success">{{ completed_services }}</span> <span class="text-secondary-custom fs-6">/</span> <span class="text-warning">{{ pending_bookings }}</span></div>
+        </div>
+    </div>
+</div>
+
+{% if low_stock_parts %}
+<div class="alert alert-warning border-0 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+        <strong>Low Stock Alert:</strong> {{ low_stock_parts|length }} spare part(s) are at or below minimum stock level.
+    </div>
+    <a href="{{ url_for('admin.inventory') }}" class="btn btn-sm btn-dark">Manage Inventory</a>
+</div>
+{% endif %}
+
+<!-- Booking Analytics Charts -->
+<div class="row g-4 mb-4 animate-fade-up">
+    <div class="col-lg-7">
+        <div class="apex-card h-100">
+            <h5 class="text-white mb-3"><i class="fa-solid fa-chart-column text-orange me-2"></i>Popular Service Categories</h5>
+            <canvas id="serviceChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="apex-card h-100">
+            <h5 class="text-white mb-3"><i class="fa-solid fa-chart-pie text-orange me-2"></i>Booking Status Breakdown</h5>
+            <canvas id="statusChart" height="190"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings & Mechanic Workload -->
+<div class="row g-4 animate-fade-up">
+    <div class="col-lg-8">
+        <div class="apex-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="text-white mb-0">Recent Bookings</h5>
+                <a href="{{ url_for('admin.bookings') }}" class="btn btn-sm btn-outline-orange">Manage All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-apex">
+                    <thead>
+                        <tr><th>Code</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for b in recent_bookings %}
+                        <tr>
+                            <td class="text-orange fw-semibold text-nowrap">{{ b.booking_code }}</td>
+                            <td>{{ b.customer.full_name }}</td>
+                            <td>{{ b.vehicle.make }} {{ b.vehicle.model }}</td>
+                            <td>{{ b.service.name }}</td>
+                            <td><span class="badge-status badge-info-soft text-nowrap">{{ b.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="apex-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="text-white mb-0">Mechanic Workload</h5>
+                <a href="{{ url_for('admin.mechanics') }}" class="btn btn-sm btn-dark-subtle">Manage</a>
+            </div>
+            <div class="d-grid gap-2">
+                {% for name, count in mech_counts %}
+                <div class="p-3 rounded-3 d-flex justify-content-between align-items-center" style="background: rgba(255,255,255,0.03);">
+                    <span class="text-white fw-medium">{{ name }}</span>
+                    <span class="badge-status badge-orange-soft">{{ count }} Jobs</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const svcCtx = document.getElementById('serviceChart');
+if (svcCtx) {
+    new Chart(svcCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ service_labels|tojson }},
+            datasets: [{
+                label: 'Bookings',
+                data: {{ service_values|tojson }},
+                backgroundColor: '#FF6B35',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#A0AEC0' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { beginAtZero: true, ticks: { color: '#A0AEC0', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            }
+        }
+    });
+}
+
+const stCtx = document.getElementById('statusChart');
+if (stCtx) {
+    new Chart(stCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ status_labels|tojson }},
+            datasets: [{
+                data: {{ status_values|tojson }},
+                backgroundColor: ['#FF6B35', '#38BDF8', '#22C55E', '#F59E0B', '#A855F7', '#EF4444'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            plugins: { legend: { position: 'bottom', labels: { color: '#A0AEC0', boxWidth: 12 } } }
+        }
+    });
+}
+</script>
+{% endblock %}

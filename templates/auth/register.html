@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Register — ApexAuto{% endblock %}
+
+{% block body %}
+<section class="auth-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="glass-card p-3 p-sm-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="brand-badge mx-auto mb-3"><i class="fa-solid fa-user-plus"></i></span>
+                        <h3 class="text-white mb-1">{{ t('register_title') }}</h3>
+                        <p class="text-secondary-custom small mb-0">{{ t('register_subtitle') }}</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('auth.register') }}" data-loading novalidate>
+                        {{ form.hidden_tag() }}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="regFullName">{{ t('full_name_label') }}</label>
+                                {{ form.full_name(id="regFullName", class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="Jane Doe", autocomplete="name") }}
+                                {% for err in form.full_name.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="regPhone">{{ t('phone_label') }}</label>
+                                {{ form.phone(id="regPhone", class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+1-555-0199", autocomplete="tel") }}
+                                {% for err in form.phone.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="regEmail">{{ t('email_label') }}</label>
+                                {{ form.email(id="regEmail", class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="jane@example.com", autocomplete="email") }}
+                                {% for err in form.email.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="regAddress">{{ t('address_label') }}</label>
+                                {{ form.address(id="regAddress", class="form-control" + (" is-invalid" if form.address.errors else ""), placeholder="123 Motor Lane, Bengaluru", autocomplete="street-address") }}
+                                {% for err in form.address.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="regPassword">{{ t('password_label') }}</label>
+                                <div class="input-group">
+                                    {{ form.password(id="regPassword", class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Min 6 characters", autocomplete="new-password") }}
+                                    <button type="button" class="btn toggle-password" data-target="regPassword" aria-label="Show password">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                    {% for err in form.password.errors %}
+                                    <div class="invalid-feedback">{{ err }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="regConfirmPassword">{{ t('confirm_password_label') }}</label>
+                                <div class="input-group">
+                                    {{ form.confirm_password(id="regConfirmPassword", class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Repeat password", autocomplete="new-password") }}
+                                    <button type="button" class="btn toggle-password" data-target="regConfirmPassword" aria-label="Show password">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                    {% for err in form.confirm_password.errors %}
+                                    <div class="invalid-feedback">{{ err }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <button type="submit" class="btn btn-orange w-100 py-2">
+                                    <i class="fa-solid fa-user-check me-2"></i>Create Customer Account
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <p class="text-center text-secondary-custom small mt-3 mb-0">
+                        Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Sign In</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}My Vehicles{% endblock %}
+{% block sidebar_links %}{% include "customer/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Add New Vehicle</h5>
+            <form method="POST" enctype="multipart/form-data" data-loading>
+                {{ form.hidden_tag() }}
+                <div class="mb-2">
+                    <label class="form-label">Make</label>
+                    {{ form.make(class="form-control", placeholder="e.g., BMW") }}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Model</label>
+                    {{ form.model(class="form-control", placeholder="e.g., 330i") }}
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label">Year</label>
+                        {{ form.year(class="form-control", placeholder="2022") }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Plate</label>
+                        {{ form.license_plate(class="form-control", placeholder="APX-1234") }}
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label">Fuel Type</label>
+                        {{ form.fuel_type(class="form-select") }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Mileage (km)</label>
+                        {{ form.mileage(class="form-control") }}
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Color</label>
+                    {{ form.color(class="form-control", placeholder="Alpine White") }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Vehicle Photo (Optional)</label>
+                    <input type="file" name="vehicle_image" class="form-control" accept="image/png,image/jpeg,image/webp">
+                </div>
+                <button type="submit" class="btn btn-orange w-100">Add Vehicle</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="row g-3">
+            {% if vehicles %}
+                {% for v in vehicles %}
+                <div class="col-md-6">
+                    <div class="apex-card h-100">
+                        {% if v.image_path %}
+                        <img src="{{ url_for('main.uploaded_file', filename=v.image_path) }}" class="w-100 rounded-3 mb-3" style="height: 150px; object-fit: cover;" alt="{{ v.make }}">
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="text-white mb-0">{{ v.year }} {{ v.make }} {{ v.model }}</h6>
+                                <span class="badge-status badge-orange-soft mt-1">{{ v.license_plate }}</span>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('customer.edit_vehicle', vehicle_id=v.id) }}" class="btn btn-sm btn-dark-subtle text-orange" title="Edit vehicle details">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('customer.delete_vehicle', vehicle_id=v.id) }}" onsubmit="return confirm('Delete this vehicle?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-dark-subtle text-danger" title="Delete vehicle"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="small text-secondary-custom mb-3">
+                            Fuel: {{ v.fuel_type }} &bull; Mileage: {{ "{:,}".format(v.mileage or 0) }} km
+                            {% if v.color %}&bull; {{ v.color }}{% endif %}
+                        </div>
+                        <form method="POST" action="{{ url_for('customer.edit_vehicle', vehicle_id=v.id) }}" class="d-flex gap-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="number" name="mileage" value="{{ v.mileage }}" class="form-control form-control-sm" min="0" title="Update mileage">
+                            <button type="submit" class="btn btn-sm btn-outline-orange">Update km</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="fa-solid fa-car-side"></i>
+                        <h6 class="text-white">No vehicles added yet</h6>
+                        <p class="text-secondary-custom small mb-0">Add your first vehicle on the left to start booking services.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

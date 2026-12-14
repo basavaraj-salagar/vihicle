@@ -1,0 +1,61 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Edit Booking {{ booking.booking_code }}{% endblock %}
+{% block sidebar_links %}{% include "customer/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a href="{{ url_for('customer.booking_detail', booking_id=booking.id) }}" class="btn btn-dark-subtle btn-sm">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Booking Details
+            </a>
+        </div>
+
+        <div class="apex-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <span class="text-orange small fw-semibold">{{ booking.booking_code }}</span>
+                    <h4 class="text-white mb-0">Edit Service Booking</h4>
+                </div>
+                <span class="badge-status badge-info-soft">{{ booking.status }}</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('customer.edit_booking', booking_id=booking.id) }}" enctype="multipart/form-data" data-loading>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Select Vehicle</label>
+                        {{ form.vehicle_id(class="form-select") }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Select Service</label>
+                        {{ form.service_id(class="form-select") }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Preferred Date</label>
+                        {{ form.booking_date(class="form-control", type="date") }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Time Slot</label>
+                        {{ form.time_slot(class="form-select") }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes or Symptoms</label>
+                        {{ form.notes(class="form-control", rows="3", placeholder="Update any noises, warning lights, or special requests...") }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Replace Damage / Issue Photo (Optional)</label>
+                        <input type="file" name="damage_image" class="form-control" accept="image/png,image/jpeg,image/webp">
+                    </div>
+                    <div class="col-12 d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-orange px-4">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Save Booking Changes
+                        </button>
+                        <a href="{{ url_for('customer.booking_detail', booking_id=booking.id) }}" class="btn btn-dark-subtle px-4">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

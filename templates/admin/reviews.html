@@ -1,0 +1,42 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Customer Feedback &amp; Reviews{% endblock %}
+{% block sidebar_links %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-grid gap-3">
+    {% for r in reviews %}
+    <div class="apex-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+                <h6 class="text-white mb-0">{{ r.customer.full_name }} &bull; <span class="text-orange">{{ r.booking.booking_code }}</span></h6>
+                <div class="text-warning small">{% for _ in range(r.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}</div>
+            </div>
+            <span class="badge-status {{ 'badge-success-soft' if r.is_approved else 'badge-warning-soft' }}">
+                {{ 'Public' if r.is_approved else 'Hidden' }}
+            </span>
+        </div>
+        <p class="text-secondary-custom small mb-3">"{{ r.comment }}"</p>
+        <form method="POST" action="{{ url_for('admin.respond_review', review_id=r.id) }}" class="row g-2 align-items-center">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-7">
+                <input type="text" name="admin_response" value="{{ r.admin_response }}" class="form-control form-control-sm" placeholder="Write admin response...">
+            </div>
+            <div class="col-auto">
+                <div class="form-check">
+                    <input type="checkbox" name="is_approved" class="form-check-input" {% if r.is_approved %}checked{% endif %}>
+                    <label class="form-check-label small text-secondary-custom">Show on Home</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-outline-orange">Save</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-comments"></i>
+        <p class="text-secondary-custom small mb-0">No customer reviews submitted yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

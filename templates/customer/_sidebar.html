@@ -1,0 +1,21 @@
+<a href="{{ url_for('customer.dashboard') }}" class="sidebar-link {% if request.endpoint == 'customer.dashboard' %}active{% endif %}">
+    <i class="fa-solid fa-gauge"></i> {{ t('side_overview') }}
+</a>
+<a href="{{ url_for('customer.vehicles') }}" class="sidebar-link {% if request.endpoint in ['customer.vehicles', 'customer.edit_vehicle'] %}active{% endif %}">
+    <i class="fa-solid fa-car"></i> {{ t('side_vehicles') }}
+</a>
+<a href="{{ url_for('customer.book_service') }}" class="sidebar-link {% if request.endpoint == 'customer.book_service' %}active{% endif %}">
+    <i class="fa-solid fa-calendar-plus"></i> {{ t('side_book') }}
+</a>
+<a href="{{ url_for('customer.bookings') }}" class="sidebar-link {% if request.endpoint in ['customer.bookings', 'customer.booking_detail', 'customer.edit_booking'] %}active{% endif %}">
+    <i class="fa-solid fa-route"></i> {{ t('side_track') }}
+</a>
+<a href="{{ url_for('customer.invoices') }}" class="sidebar-link {% if request.endpoint == 'customer.invoices' %}active{% endif %}">
+    <i class="fa-solid fa-file-invoice-dollar"></i> {{ t('side_invoices') }}
+</a>
+<a href="{{ url_for('customer.reminders') }}" class="sidebar-link {% if request.endpoint == 'customer.reminders' %}active{% endif %}">
+    <i class="fa-solid fa-bell"></i> {{ t('side_reminders') }}
+</a>
+<a href="{{ url_for('customer.profile') }}" class="sidebar-link {% if request.endpoint == 'customer.profile' %}active{% endif %}">
+    <i class="fa-solid fa-user-gear"></i> {{ t('side_profile') }}
+</a>

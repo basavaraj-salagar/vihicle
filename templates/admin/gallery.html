@@ -1,0 +1,67 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Manage Public Gallery{% endblock %}
+{% block sidebar_links %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Add Gallery Vehicle</h5>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-2">
+                    <label class="form-label">Type</label>
+                    <select name="vehicle_type" class="form-select">
+                        <option value="car">Car</option>
+                        <option value="bike">Bike</option>
+                    </select>
+                </div>
+                <div class="mb-2"><label class="form-label">Brand</label><input type="text" name="brand" class="form-control" required placeholder="e.g., Hyundai"></div>
+                <div class="mb-2"><label class="form-label">Model</label><input type="text" name="model" class="form-control" required placeholder="e.g., Creta SX"></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label">Category</label><input type="text" name="category" class="form-control" value="SUV"></div>
+                    <div class="col-6">
+                        <label class="form-label">Fuel</label>
+                        <select name="fuel_type" class="form-select">
+                            <option value="Petrol">Petrol</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Electric">Electric</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-2"><label class="form-label">Specifications</label><input type="text" name="specifications" class="form-control" placeholder="1497 cc | Automatic"></div>
+                <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+                <button type="submit" class="btn btn-orange w-100">Add to Gallery</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Public Gallery Vehicles ({{ items|length }})</h5>
+            <div class="table-responsive">
+                <table class="table table-apex">
+                    <thead><tr><th>Type</th><th>Vehicle</th><th>Fuel</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for it in items %}
+                        <tr>
+                            <td class="text-uppercase small text-orange fw-semibold">{{ it.vehicle_type }}</td>
+                            <td><div class="text-white fw-semibold">{{ it.brand }} {{ it.model }}</div><div class="small text-secondary-custom">{{ it.category }}</div></td>
+                            <td>{{ it.fuel_type }}</td>
+                            <td><span class="badge-status {{ 'badge-success-soft' if it.is_active else 'badge-warning-soft' }}">{{ 'Active' if it.is_active else 'Hidden' }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.toggle_gallery_item', item_id=it.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-orange">{{ 'Hide' if it.is_active else 'Show' }}</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

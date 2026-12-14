@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — ApexAuto{% endblock %}
+
+{% block body %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-5">
+                <span class="hero-eyebrow mb-3">Get In Touch</span>
+                <h1 class="fw-bold text-white mb-3">Contact Our Service Desk</h1>
+                <p class="text-secondary-custom mb-4">Questions about an active repair, fleet servicing, or custom diagnostics? Send us a message and our advisors will respond promptly.</p>
+                <div class="apex-card d-grid gap-3">
+                    <div><i class="fa-solid fa-location-dot text-orange me-2"></i> 742 Apex Motorway, Suite 100</div>
+                    <div><i class="fa-solid fa-phone text-orange me-2"></i> +1 (555) 010-2026</div>
+                    <div><i class="fa-solid fa-envelope text-orange me-2"></i> support@apexauto.com</div>
+                    <div><i class="fa-solid fa-clock text-orange me-2"></i> Mon – Sat: 08:30 AM – 06:30 PM</div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="apex-card">
+                    <h4 class="text-white mb-3">Send a Message</h4>
+                    <form method="POST" action="{{ url_for('main.contact') }}" data-loading>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" name="name" class="form-control" required placeholder="John Carter">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" name="email" class="form-control" required placeholder="john@example.com">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Subject</label>
+                                <input type="text" name="subject" class="form-control" required placeholder="Brake inspection inquiry">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Message</label>
+                                <textarea name="message" rows="4" class="form-control" required placeholder="Describe your vehicle or service question..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-orange px-4">Send Inquiry</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

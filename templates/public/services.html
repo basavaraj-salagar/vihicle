@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Our Services — ApexAuto{% endblock %}
+
+{% block body %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="hero-eyebrow mb-2">Full Service Menu</span>
+            <h1 class="display-5 fw-bold text-white">Our Automotive Services</h1>
+            <p class="text-secondary-custom">Transparent base pricing, OEM parts, and certified workmanship across every category.</p>
+        </div>
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-md-6 col-lg-4">
+                <div class="apex-card apex-card-hover h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="stat-icon"><i class="{{ service.icon_class }}"></i></span>
+                            <span class="badge-status badge-orange-soft">{{ service.category }}</span>
+                        </div>
+                        <h5 class="text-white">{{ service.name }}</h5>
+                        <p class="text-secondary-custom small">{{ service.description }}</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
+                        <div>
+                            <span class="fs-5 fw-bold text-white">${{ "%.2f"|format(service.base_price) }}</span>
+                            <span class="small text-secondary-custom">&bull; {{ service.estimated_duration_mins }}m</span>
+                        </div>
+                        <a href="{{ url_for('customer.book_service', service_id=service.id) if current_user.is_authenticated and current_user.role == 'customer' else url_for('auth.login') }}" class="btn btn-sm btn-orange">
+                            Book Service
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About Us — ApexAuto{% endblock %}
+
+{% block body %}
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-eyebrow mb-3">About ApexAuto</span>
+                <h1 class="display-5 fw-bold text-white mb-3">Modernizing Automotive Maintenance</h1>
+                <p class="text-secondary-custom mb-3">
+                    ApexAuto Service Center combines ASE-certified mechanical expertise with a transparent digital workflow. Every vehicle intake is logged with precision diagnostics, real-time status milestones, and automated inventory tracking.
+                </p>
+                <p class="text-secondary-custom mb-4">
+                    Whether you drive a daily commuter or a performance sedan, our 8-stage service pipeline ensures you always know what is happening in the bay and what every dollar on your invoice covers.
+                </p>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="apex-card">
+                            <div class="fs-3 fw-bold text-orange">10+</div>
+                            <div class="small text-secondary-custom">Core Service Categories</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="apex-card">
+                            <div class="fs-3 fw-bold text-orange">100%</div>
+                            <div class="small text-secondary-custom">OEM-Grade Parts</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image-frame">
+                    <img src="{{ url_for('static', filename='images/workshop.png') }}" alt="ApexAuto Workshop">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

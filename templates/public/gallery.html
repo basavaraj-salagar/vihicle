@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Car Gallery' if vtype == 'car' else 'Bike Gallery' }} — ApexAuto{% endblock %}
+
+{% block body %}
+<section class="py-5">
+    <div class="container">
+        <div class="dashboard-hero mb-4">
+            <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+                <div class="col-lg-8">
+                    <span class="hero-eyebrow mb-2">
+                        <i class="fa-solid {{ 'fa-car-side' if vtype == 'car' else 'fa-motorcycle' }}"></i>
+                        {{ 'Car Models' if vtype == 'car' else 'Bike Models' }}
+                    </span>
+                    <h1 class="display-6 fw-bold text-white mb-1">
+                        {{ 'Car Gallery' if vtype == 'car' else 'Bike Gallery' }}
+                    </h1>
+                    <p class="text-secondary-custom mb-0">
+                        Supported {{ 'car' if vtype == 'car' else 'bike' }} models managed in ApexAuto SQLite database.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('main.bike_gallery') if vtype == 'car' else url_for('main.car_gallery') }}" class="btn btn-outline-orange">
+                        {{ 'View Bike Gallery' if vtype == 'car' else 'View Car Gallery' }}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="apex-card mb-4">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Search Brand or Model</label>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="e.g., BMW, Royal Enfield...">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Fuel Type</label>
+                    <select name="fuel_type" class="form-select">
+                        <option value="">All Fuel Types</option>
+                        {% for ft in ['Petrol', 'Diesel', 'Hybrid', 'Electric'] %}
+                        <option value="{{ ft }}" {% if ft == selected_fuel %}selected{% endif %}>{{ ft }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-orange flex-grow-1">Filter</button>
+                    <a href="{{ url_for('main.car_gallery') if vtype == 'car' else url_for('main.bike_gallery') }}" class="btn btn-dark-subtle">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        {% if vehicles %}
+        <div class="row g-4">
+            {% for v in vehicles %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="vehicle-showcase-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="vehicle-photo-wrap">
+                            <img src="{{ url_for('static', filename=v.image_path or ('images/hero-car.png' if v.vehicle_type == 'car' else 'images/workshop.png')) }}" alt="{{ v.brand }} {{ v.model }}">
+                            <span class="vehicle-plate-pill">{{ v.category }}</span>
+                        </div>
+                        <div class="p-3">
+                            <span class="text-orange small fw-semibold text-uppercase">{{ v.brand }}</span>
+                            <h5 class="text-white mb-1">{{ v.model }}</h5>
+                            <div class="small text-secondary-custom mb-2">
+                                <i class="fa-solid fa-gas-pump text-orange me-1"></i>{{ v.fuel_type }}
+                                {% if v.specifications %} &bull; {{ v.specifications }}{% endif %}
+                            </div>
+                            <p class="small text-secondary-custom mb-0">{{ v.description }}</p>
+                        </div>
+                    </div>
+                    <div class="p-3 pt-0">
+                        <a href="{{ url_for('customer.book_service') if current_user.is_authenticated and current_user.role == 'customer' else url_for('auth.login') }}" class="btn btn-orange btn-sm w-100">
+                            Book Service
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-car-burst"></i>
+            <h6 class="text-white">No gallery vehicles found</h6>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

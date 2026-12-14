@@ -1,0 +1,67 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}{{ t('book_page_title') }}{% endblock %}
+{% block sidebar_links %}{% include "customer/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+{% if not vehicles %}
+<div class="empty-state">
+    <i class="fa-solid fa-car-burst"></i>
+    <h5 class="text-white">Add a vehicle first</h5>
+    <p class="text-secondary-custom small">You need at least one vehicle in your garage before booking a service.</p>
+    <a href="{{ url_for('customer.vehicles') }}" class="btn btn-orange">Add Vehicle</a>
+</div>
+{% else %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="apex-card">
+            <h4 class="text-white mb-4">Schedule Your Service Appointment</h4>
+            <form method="POST" enctype="multipart/form-data" data-loading>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-white" for="vehicle_id">{{ t('book_select_vehicle') }} <span class="text-orange">*</span></label>
+                        {{ form.vehicle_id(class="form-select", id="vehicle_id") }}
+                        <div class="form-text text-secondary-custom">{{ t('book_select_vehicle_help') }}</div>
+                    </div>
+
+                    <!-- Step 3: Choose Service -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-white" for="service_id">{{ t('book_select_service') }} <span class="text-orange">*</span></label>
+                        {{ form.service_id(class="form-select", id="service_id") }}
+                        <div class="form-text text-secondary-custom">{{ t('book_select_service_help') }}</div>
+                    </div>
+
+                    <!-- Step 4: Select Date & Time -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-white" for="booking_date">{{ t('book_date') }} <span class="text-orange">*</span></label>
+                        {{ form.booking_date(class="form-control", type="date", id="booking_date") }}
+                        <div class="form-text text-secondary-custom">{{ t('book_date_help') }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-white" for="time_slot">{{ t('book_time') }} <span class="text-orange">*</span></label>
+                        {{ form.time_slot(class="form-select", id="time_slot") }}
+                        <div class="form-text text-secondary-custom">{{ t('book_time_help') }}</div>
+                    </div>
+
+                    <!-- Step 5: Notes, Photo & Confirm -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold text-white" for="notes">{{ t('book_notes') }}</label>
+                        {{ form.notes(class="form-control", rows="3", id="notes", placeholder="Describe any noises, warning lights, or special requests...") }}
+                        <div class="form-text text-secondary-custom">{{ t('book_notes_help') }}</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold text-white" for="damage_image">{{ t('book_photo') }}</label>
+                        <input type="file" id="damage_image" name="damage_image" class="form-control" accept="image/png,image/jpeg,image/webp">
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-orange btn-lg px-4 py-2">
+                            <i class="fa-solid fa-calendar-check me-2"></i>{{ t('book_submit') }}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

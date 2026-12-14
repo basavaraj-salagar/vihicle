@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}ApexAuto — Precision Vehicle Service Management{% endblock %}
+
+{% block body %}
+<!-- 1. Hero Section + 2. Book Your Service Button -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-eyebrow mb-3">
+                    <i class="fa-solid fa-bolt"></i> {{ t('hero_eyebrow') }}
+                </span>
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    {{ t('hero_title') }}
+                </h1>
+                <p class="lead text-secondary-custom mb-4">
+                    {{ t('hero_subtitle') }}
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{{ url_for('customer.book_service') if current_user.is_authenticated and current_user.role == 'customer' else url_for('auth.register') }}" class="btn btn-orange btn-lg px-4">
+                        <i class="fa-solid fa-calendar-check me-2"></i>{{ t('nav_book_cta') }}
+                    </a>
+                    <a href="{{ url_for('main.services') }}" class="btn btn-outline-orange btn-lg px-4">
+                        <i class="fa-solid fa-wrench me-2"></i>{{ t('explore_services') }}
+                    </a>
+                </div>
+                <div class="row g-3 pt-2">
+                    <div class="col-4">
+                        <div class="fw-bold fs-4 text-white">8-Stage</div>
+                        <div class="small text-secondary-custom">Live Tracking</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold fs-4 text-white">ASE</div>
+                        <div class="small text-secondary-custom">Master Mechanics</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold fs-4 text-white">90-Day</div>
+                        <div class="small text-secondary-custom">Service Warranty</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image-frame">
+                    <img src="{{ url_for('static', filename='images/hero-car.png') }}" alt="Luxury sports sedan in ApexAuto dark service bay">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Available Vehicle Services -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+            <div>
+                <span class="text-orange text-uppercase small fw-semibold">Service Catalog</span>
+                <h2 class="text-white mt-1 mb-0">{{ t('home_services_title') }}</h2>
+            </div>
+            <a href="{{ url_for('main.services') }}" class="btn btn-dark-subtle btn-sm px-3">
+                {{ t('home_view_all') }} ({{ services|length }}) <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for service in services[:6] %}
+            <div class="col-md-6 col-lg-4">
+                <div class="apex-card apex-card-hover h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="stat-icon"><i class="{{ service.icon_class }}"></i></span>
+                            <span class="badge-status badge-orange-soft">{{ service.category }}</span>
+                        </div>
+                        <h5 class="text-white mb-2">{{ service.name }}</h5>
+                        <p class="text-secondary-custom small mb-3">{{ service.description }}</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
+                        <div>
+                            <span class="fs-5 fw-bold text-white">${{ "%.2f"|format(service.base_price) }}</span>
+                            <span class="small text-secondary-custom ms-1">/ {{ service.estimated_duration_mins }} mins</span>
+                        </div>
+                        <a href="{{ url_for('customer.book_service') if current_user.is_authenticated and current_user.role == 'customer' else url_for('auth.login') }}" class="btn btn-sm btn-outline-orange">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 4. Why Choose Us -->
+<section class="py-5" style="background: rgba(16, 26, 43, 0.55); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <div class="hero-image-frame">
+                    <img src="{{ url_for('static', filename='images/workshop.png') }}" alt="ApexAuto diagnostic workshop bay">
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <span class="text-orange text-uppercase small fw-semibold">Why Choose ApexAuto</span>
+                <h2 class="text-white mt-1 mb-4">Engineered for Transparency &amp; Speed</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="apex-card h-100">
+                            <i class="fa-solid fa-satellite-dish text-orange fs-4 mb-2"></i>
+                            <h6 class="text-white">Real-Time 8-Stage Tracking</h6>
+                            <p class="text-secondary-custom small mb-0">Follow every milestone from Booking Confirmed to Quality Check and Ready for Delivery.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="apex-card h-100">
+                            <i class="fa-solid fa-file-invoice-dollar text-orange fs-4 mb-2"></i>
+                            <h6 class="text-white">Itemized PDF Billing</h6>
+                            <p class="text-secondary-custom small mb-0">Automatic calculation of labour, OEM spare parts, and tax with instant PDF download.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="apex-card h-100">
+                            <i class="fa-solid fa-camera text-orange fs-4 mb-2"></i>
+                            <h6 class="text-white">AI-Assisted Damage Intake</h6>
+                            <p class="text-secondary-custom small mb-0">Upload vehicle photos for preliminary AI visual assessment before mechanic inspection.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="apex-card h-100">
+                            <i class="fa-solid fa-bell text-orange fs-4 mb-2"></i>
+                            <h6 class="text-white">Smart Service Reminders</h6>
+                            <p class="text-secondary-custom small mb-0">Automated maintenance alerts so you never miss an oil change, alignment, or inspection.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. How It Works -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="text-orange text-uppercase small fw-semibold">Simple Process</span>
+            <h2 class="text-white mt-1">How It Works</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="apex-card text-center h-100">
+                    <div class="stat-icon mx-auto mb-3"><span class="fw-bold">01</span></div>
+                    <h6 class="text-white">Add Vehicle &amp; Pick Slot</h6>
+                    <p class="text-secondary-custom small mb-0">Register your car, select a service category, and reserve an available bay slot.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="apex-card text-center h-100">
+                    <div class="stat-icon mx-auto mb-3"><span class="fw-bold">02</span></div>
+                    <h6 class="text-white">Certified Assignment</h6>
+                    <p class="text-secondary-custom small mb-0">Our service advisor confirms your booking and assigns a specialized mechanic.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="apex-card text-center h-100">
+                    <div class="stat-icon mx-auto mb-3"><span class="fw-bold">03</span></div>
+                    <h6 class="text-white">Track Live Progress</h6>
+                    <p class="text-secondary-custom small mb-0">Monitor inspection notes, spare parts used, and 8-stage repair progress online.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="apex-card text-center h-100">
+                    <div class="stat-icon mx-auto mb-3"><span class="fw-bold">04</span></div>
+                    <h6 class="text-white">Invoice &amp; Delivery</h6>
+                    <p class="text-secondary-custom small mb-0">Download your PDF invoice, review the service, and drive away with warranty.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Customer Testimonials -->
+<section class="py-5" style="background: rgba(16, 26, 43, 0.45);">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-orange text-uppercase small fw-semibold">Verified Drivers</span>
+            <h2 class="text-white mt-1">Customer Testimonials</h2>
+        </div>
+        <div class="row g-4">
+            {% if reviews %}
+                {% for rev in reviews %}
+                <div class="col-md-4">
+                    <div class="apex-card h-100">
+                        <div class="text-warning mb-2">
+                            {% for _ in range(rev.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                        </div>
+                        <p class="text-secondary-custom small mb-3">"{{ rev.comment }}"</p>
+                        <div class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-25">
+                            <span class="fw-semibold text-white small">{{ rev.customer.full_name }}</span>
+                            <span class="small text-secondary-custom">{{ rev.booking.vehicle.make }} {{ rev.booking.vehicle.model }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center text-secondary-custom">Customer reviews will appear here after completed services.</div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- 7. Contact Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="glass-card p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h3 class="text-white mb-2">Ready to schedule your vehicle's next service?</h3>
+                    <p class="text-secondary-custom mb-0">Have questions about engine diagnostics, fleet maintenance, or parts availability? Reach out to our service desk.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-orange px-4 py-2 me-2">Contact Service Desk</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

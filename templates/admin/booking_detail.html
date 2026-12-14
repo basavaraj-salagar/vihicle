@@ -1,0 +1,116 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Manage Booking {{ booking.booking_code }}{% endblock %}
+{% block sidebar_links %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <a href="{{ url_for('admin.bookings') }}" class="btn btn-dark-subtle btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to All Bookings
+    </a>
+    <span class="badge-status {{ 'badge-danger-soft' if booking.status == 'Cancelled' else ('badge-success-soft' if booking.status == 'Delivered' else 'badge-orange-soft') }} fs-6">
+        {{ booking.status }} ({{ booking.progress_percent }}%)
+    </span>
+</div>
+
+<div class="apex-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <span class="text-orange small fw-semibold">{{ booking.booking_code }}</span>
+            <h4 class="text-white mb-1">{{ booking.service.name }} — {{ booking.vehicle.display_name }}</h4>
+            <div class="small text-secondary-custom">
+                Customer: <strong class="text-white">{{ booking.customer.full_name }}</strong> ({{ booking.customer.phone }}) &bull;
+                Scheduled: {{ booking.booking_date.strftime('%d %b %Y') }} at {{ booking.time_slot }}
+            </div>
+        </div>
+        {% if booking.next_workflow_status %}
+        <form method="POST" action="{{ url_for('admin.update_booking_status', booking_id=booking.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="status" value="{{ booking.next_workflow_status }}">
+            <button type="submit" class="btn btn-orange">
+                <i class="fa-solid fa-forward-step me-1"></i> Advance to: {{ booking.next_workflow_status }}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if booking.status != 'Cancelled' %}
+    <div class="progress mb-3" style="height: 8px; background: rgba(255,255,255,0.08);">
+        <div class="progress-bar" role="progressbar" style="width: {{ booking.progress_percent }}%; background: linear-gradient(90deg, #22C55E, #FF6B35);" aria-valuenow="{{ booking.progress_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <div class="service-timeline">
+        {% set current_idx = booking.status_index %}
+        {% for st in statuses %}
+        {% set idx = loop.index0 %}
+        <div class="timeline-step {% if idx < current_idx %}completed{% elif idx == current_idx %}current{% endif %}">
+            <div class="timeline-dot">
+                {% if idx < current_idx %}<i class="fa-solid fa-check"></i>{% else %}{{ loop.index }}{% endif %}
+            </div>
+            <div class="timeline-label">{{ st }}</div>
+            {% if stage_timestamps.get(st) %}
+            <div class="text-secondary-custom mt-1" style="font-size: 0.65rem;">{{ stage_timestamps.get(st) }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="apex-card mb-4">
+            <h5 class="text-white mb-3">Update Workflow Stage</h5>
+            <form method="POST" action="{{ url_for('admin.update_booking_status', booking_id=booking.id) }}" class="d-grid gap-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div>
+                    <label class="form-label">Select Stage</label>
+                    <select name="status" class="form-select">
+                        {% for st in all_statuses %}
+                        <option value="{{ st }}" {% if st == booking.status %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Activity Note</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Describe inspection, parts, or completion update..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-orange">Save Workflow Update</button>
+            </form>
+        </div>
+
+        <div class="apex-card">
+            <h5 class="text-white mb-3">Assign Mechanic</h5>
+            <form method="POST" action="{{ url_for('admin.assign_mechanic', booking_id=booking.id) }}" class="d-grid gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="mechanic_id" class="form-select">
+                    {% for m in mechanics %}
+                    <option value="{{ m.id }}" {% if booking.active_assignment and booking.active_assignment.mechanic_id == m.id %}selected{% endif %}>
+                        {{ m.user.full_name }} ({{ m.specialization }})
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-orange">Assign Mechanic</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="apex-card h-100">
+            <h5 class="text-white mb-3">Service Activity Log</h5>
+            <div class="d-grid gap-2">
+                {% for log in activity_logs %}
+                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border-left: 3px solid #FF6B35;">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold text-white">
+                            {% if log.previous_status %}{{ log.previous_status }} &rarr; {% endif %}{{ log.new_status }}
+                        </span>
+                        <span class="text-secondary-custom">{{ log.timestamp }}</span>
+                    </div>
+                    <div class="small text-secondary-custom">{{ log.description }}</div>
+                    <div class="text-orange mt-1" style="font-size: 0.72rem;">Updated by: {{ log.updated_by }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

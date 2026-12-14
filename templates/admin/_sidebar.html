@@ -1,0 +1,24 @@
+<a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+    <i class="fa-solid fa-chart-line"></i> Analytics &amp; Overview
+</a>
+<a href="{{ url_for('admin.bookings') }}" class="sidebar-link {% if request.endpoint == 'admin.bookings' %}active{% endif %}">
+    <i class="fa-solid fa-calendar-check"></i> Bookings &amp; Dispatch
+</a>
+<a href="{{ url_for('admin.services') }}" class="sidebar-link {% if request.endpoint == 'admin.services' %}active{% endif %}">
+    <i class="fa-solid fa-list-check"></i> Service Categories
+</a>
+<a href="{{ url_for('admin.mechanics') }}" class="sidebar-link {% if request.endpoint == 'admin.mechanics' %}active{% endif %}">
+    <i class="fa-solid fa-user-gear"></i> Mechanics
+</a>
+<a href="{{ url_for('admin.inventory') }}" class="sidebar-link {% if request.endpoint == 'admin.inventory' %}active{% endif %}">
+    <i class="fa-solid fa-boxes-stacked"></i> Spare Parts Inventory
+</a>
+<a href="{{ url_for('admin.invoices') }}" class="sidebar-link {% if request.endpoint == 'admin.invoices' %}active{% endif %}">
+    <i class="fa-solid fa-file-invoice-dollar"></i> Invoices &amp; Payments
+</a>
+<a href="{{ url_for('admin.customers') }}" class="sidebar-link {% if request.endpoint == 'admin.customers' %}active{% endif %}">
+    <i class="fa-solid fa-users"></i> Customers &amp; Vehicles
+</a>
+<a href="{{ url_for('admin.reviews') }}" class="sidebar-link {% if request.endpoint == 'admin.reviews' %}active{% endif %}">
+    <i class="fa-solid fa-star"></i> Customer Reviews
+</a>

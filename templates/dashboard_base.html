@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block navbar %}{% endblock %}
+{% block flash_messages %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+<div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="apexSidebar">
+        <div class="sidebar-header d-flex align-items-center justify-content-between">
+            <a class="brand-mark" href="{{ url_for('main.index') }}">
+                <span class="brand-badge"><i class="fa-solid fa-gauge-high"></i></span>
+                <span>Apex<span class="text-orange">Auto</span></span>
+            </a>
+        </div>
+        <div class="px-3 pt-3 pb-2">
+            <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                <div class="small fw-semibold text-white text-truncate">{{ current_user.full_name }}</div>
+                <div class="small text-orange text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.06em;">{{ current_user.role }} Portal</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            {% block sidebar_links %}{% endblock %}
+        </nav>
+        <div class="p-3 border-top border-secondary border-opacity-25">
+            <a href="{{ url_for('main.help_page') }}" class="sidebar-link"><i class="fa-solid fa-circle-question"></i> {{ t('nav_help') }}</a>
+            <a href="{{ url_for('main.index') }}" class="sidebar-link"><i class="fa-solid fa-globe"></i> {{ t('side_public') }}</a>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-link text-danger"><i class="fa-solid fa-right-from-bracket"></i> {{ t('side_signout') }}</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-dark-subtle btn-sm d-lg-none" id="sidebarToggle" type="button">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h5 class="mb-0 text-white">{% block page_title %}Dashboard{% endblock %}</h5>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                {% if current_user.role == 'customer' %}
+                <a href="{{ url_for('customer.book_service') }}" class="btn btn-orange btn-sm">
+                    <i class="fa-solid fa-calendar-plus me-1"></i> Book Service
+                </a>
+                {% endif %}
+                <div class="d-flex align-items-center gap-2 bg-dark bg-opacity-50 border border-secondary border-opacity-25 rounded-pill py-1 ps-1 pe-3">
+                    <span class="user-avatar-circle">{{ current_user.full_name[:1]|upper }}</span>
+                    <div class="d-none d-sm-block lh-sm">
+                        <div class="small fw-semibold text-white">{{ current_user.full_name }}</div>
+                        <div class="text-secondary-custom" style="font-size: 0.7rem;">{{ current_user.email }}</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show alert-auto-dismiss border-0 shadow-sm" role="alert">
+                        <i class="fa-solid fa-circle-info me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block dashboard_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

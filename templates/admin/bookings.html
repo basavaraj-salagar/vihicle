@@ -1,0 +1,88 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Bookings &amp; Mechanic Dispatch{% endblock %}
+{% block sidebar_links %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="apex-card mb-4">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Search (Booking ID, Customer, Plate)</label>
+            <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="e.g., BK-2026 or APX-3301">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                {% for st in statuses %}
+                <option value="{{ st }}" {% if st == status_filter %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-orange">Search</button>
+            <a href="{{ url_for('admin.bookings') }}" class="btn btn-dark-subtle">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="apex-card">
+    <div class="table-responsive">
+        <table class="table table-apex">
+            <thead>
+                <tr>
+                    <th>Booking</th>
+                    <th>Customer &amp; Vehicle</th>
+                    <th>Service &amp; Slot</th>
+                    <th>Status</th>
+                    <th>Assign Mechanic</th>
+                    <th class="text-end">Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td class="fw-semibold text-orange">
+                        <a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}" class="text-orange">{{ b.booking_code }}</a>
+                    </td>
+                    <td>
+                        <div class="text-white">{{ b.customer.full_name }}</div>
+                        <div class="small text-secondary-custom">{{ b.vehicle.display_name }}</div>
+                    </td>
+                    <td>
+                        <div class="text-white">{{ b.service.name }}</div>
+                        <div class="small text-secondary-custom">{{ b.booking_date.strftime('%d %b %Y') }} &bull; {{ b.time_slot }}</div>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.update_booking_status', booking_id=b.id) }}" class="d-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="status" class="form-select form-select-sm" style="min-width: 155px;">
+                                {% for st in statuses %}
+                                <option value="{{ st }}" {% if st == b.status %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-dark-subtle">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.assign_mechanic', booking_id=b.id) }}" class="d-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="mechanic_id" class="form-select form-select-sm" style="min-width: 155px;">
+                                {% for m in mechanics %}
+                                <option value="{{ m.id }}" {% if b.active_assignment and b.active_assignment.mechanic_id == m.id %}selected{% endif %}>
+                                    {{ m.user.full_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-orange">Assign</button>
+                        </form>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}" class="btn btn-sm btn-orange text-nowrap">Manage</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Customer Dashboard{% endblock %}
+{% block sidebar_links %}{% include "customer/_sidebar.html" %}{% endblock %}
+
+{% block dashboard_content %}
+<!-- Welcome Hero Banner -->
+<div class="dashboard-hero mb-4 animate-fade-up">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-lg-8">
+            <span class="hero-eyebrow mb-2"><i class="fa-solid fa-steering-wheel"></i> Customer Garage &amp; Telemetry</span>
+            <h3 class="text-white mb-1">{{ t('cust_welcome') }}, {{ current_user.full_name }}</h3>
+            <p class="text-secondary-custom small mb-0">
+                Monitor your vehicles, track live 8-stage repairs, download PDF invoices, and schedule upcoming maintenance.
+            </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+            <a href="{{ url_for('customer.profile') }}" class="btn btn-dark-subtle btn-sm px-3">
+                <i class="fa-solid fa-user-gear me-1 text-orange"></i> {{ t('side_profile') }}
+            </a>
+            <a href="{{ url_for('customer.book_service') }}" class="btn btn-orange btn-sm px-3">
+                <i class="fa-solid fa-calendar-plus me-1"></i> {{ t('quick_book') }}
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 KPI Stat Cards -->
+<div class="row g-4 mb-4 animate-fade-up">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary-custom small">{{ t('stat_total_vehicles') }}</span>
+                <span class="stat-icon"><i class="fa-solid fa-car"></i></span>
+            </div>
+            <div class="fs-2 fw-bold text-white">{{ vehicles|length }}</div>
+            <div class="small text-secondary-custom mt-1">In your garage</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary-custom small">{{ t('stat_active_services') }}</span>
+                <span class="stat-icon"><i class="fa-solid fa-wrench"></i></span>
+            </div>
+            <div class="fs-2 fw-bold text-white">{{ active_bookings|length }}</div>
+            <div class="small text-secondary-custom mt-1">Ongoing bay repairs</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary-custom small">{{ t('stat_reminders') }}</span>
+                <span class="stat-icon"><i class="fa-solid fa-bell"></i></span>
+            </div>
+            <div class="fs-2 fw-bold text-white">{{ reminders|length }}</div>
+            <div class="small text-secondary-custom mt-1">Scheduled maintenance</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary-custom small">{{ t('stat_unpaid') }}</span>
+                <span class="stat-icon"><i class="fa-solid fa-receipt"></i></span>
+            </div>
+            <div class="fs-2 fw-bold text-white">{{ unpaid_invoices }}</div>
+            <div class="small text-secondary-custom mt-1">Awaiting settlement</div>
+        </div>
+    </div>
+</div>
+
+<!-- My Vehicles Showcase with Actual Vehicle Photographs -->
+<div class="apex-card mb-4 animate-fade-up">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h5 class="text-white mb-0"><i class="fa-solid fa-car-side text-orange me-2"></i>My Vehicles</h5>
+            <span class="small text-secondary-custom">Your registered vehicles ready for service</span>
+        </div>
+        <a href="{{ url_for('customer.vehicles') }}" class="btn btn-outline-orange btn-sm">
+            <i class="fa-solid fa-plus me-1"></i> Manage Vehicles
+        </a>
+    </div>
+    {% if vehicles %}
+    <div class="row g-3">
+        {% for v in vehicles[:3] %}
+        <div class="col-md-6 col-lg-4">
+            <div class="vehicle-showcase-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="vehicle-photo-wrap">
+                        <img src="{{ url_for('main.uploaded_file', filename=v.image_path) if v.image_path else url_for('static', filename='images/hero-car.png') }}" alt="{{ v.year }} {{ v.make }} {{ v.model }}">
+                        <span class="vehicle-plate-pill">{{ v.license_plate }}</span>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="text-white mb-1">{{ v.year }} {{ v.make }} {{ v.model }}</h6>
+                        <div class="small text-secondary-custom">
+                            <i class="fa-solid fa-gas-pump text-orange me-1"></i>{{ v.fuel_type }}
+                            &bull; {{ "{:,}".format(v.mileage or 0) }} km
+                            {% if v.color %}&bull; {{ v.color }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="px-3 pb-3">
+                    <a href="{{ url_for('customer.book_service') }}" class="btn btn-sm btn-dark-subtle w-100">
+                        <i class="fa-solid fa-calendar-check me-1 text-orange"></i> Book Service
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-car"></i>
+        <h6 class="text-white">No vehicles in your garage</h6>
+        <p class="text-secondary-custom small mb-2">Add your vehicle to start booking services and tracking maintenance.</p>
+        <a href="{{ url_for('customer.vehicles') }}" class="btn btn-orange btn-sm">Add First Vehicle</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Bookings & Notifications -->
+<div class="row g-4 animate-fade-up">
+    <div class="col-lg-8">
+        <div class="apex-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="text-white mb-0">Recent Service Bookings</h5>
+                <a href="{{ url_for('customer.bookings') }}" class="btn btn-dark-subtle btn-sm">View All</a>
+            </div>
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-apex">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Vehicle</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td class="fw-semibold text-orange text-nowrap">{{ b.booking_code }}</td>
+                            <td>{{ b.vehicle.make }} {{ b.vehicle.model }}</td>
+                            <td>{{ b.service.name }}</td>
+                            <td class="small text-secondary-custom text-nowrap">{{ b.booking_date.strftime('%d %b %Y') }}</td>
+                            <td><span class="badge-status badge-info-soft text-nowrap">{{ b.status }}</span></td>
+                            <td class="text-end"><a href="{{ url_for('customer.booking_detail', booking_id=b.id) }}" class="btn btn-sm btn-outline-orange">Track</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-calendar-xmark"></i>
+                <h6 class="text-white">No bookings yet</h6>
+                <p class="text-secondary-custom small">Book your first vehicle service to track live progress here.</p>
+                <a href="{{ url_for('customer.book_service') }}" class="btn btn-orange btn-sm">Book Service</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="apex-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="text-white mb-0">Notifications</h5>
+                <form method="POST" action="{{ url_for('customer.mark_notifications_read') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-link btn-sm text-secondary-custom p-0" type="submit">Mark all read</button>
+                </form>
+            </div>
+            {% if notifications %}
+                <div class="d-grid gap-2">
+                {% for n in notifications %}
+                    <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.03); border-left: 3px solid {{ '#FF6B35' if not n.is_read else '#334155' }};">
+                        <div class="small fw-semibold text-white">{{ n.title }}</div>
+                        <div class="small text-secondary-custom">{{ n.message }}</div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-secondary-custom small mb-0">No notifications yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
